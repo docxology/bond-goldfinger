@@ -47,7 +47,8 @@ def _json(name: str) -> dict[str, object]:
 
 
 def _manuscript_config() -> dict[str, object]:
-    data = yaml.safe_load((_PKG_ROOT / "docs/manuscript" / "config.yaml").read_text(encoding="utf-8"))
+    config_path = _PKG_ROOT / "docs/manuscript" / "config.yaml"
+    data = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     assert isinstance(data, dict)
     return data
 
