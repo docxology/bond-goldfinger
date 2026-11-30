@@ -81,7 +81,7 @@ the discovery contract. `tests/test_protocol_integration.py` is the tripwire.
   is still a clock, and the injection sites are exactly where the leak hides
   (that is how `GENERATION_TIMESTAMP` survived a full suite: every test pinned
   `now=`, so nothing ever observed the default path). Dates come from committed
-  config — `paper.date` in `manuscript/config.yaml`, surfaced as
+  config — `paper.date` in `docs/manuscript/config.yaml`, surfaced as
   `MANUSCRIPT_DATE`, required with no default. The rule is enforced by
   `tests/test_regeneration_determinism.py`, which runs the real generator CLIs
   twice across a wall-clock gap in a scratch copy and compares every byte, and
@@ -100,7 +100,7 @@ the discovery contract. `tests/test_protocol_integration.py` is the tripwire.
 - **Single source of truth for reference intel.** Parameters live in the module
   `REFERENCE_*` constants. The adapter, the token map, and the figures all read
   those constants; never repeat a literal in a second place. The
-  `grand_slam:` block in `manuscript/config.yaml` is a read-only mirror that no
+  `grand_slam:` block in `docs/manuscript/config.yaml` is a read-only mirror that no
   code loads — `tests/test_reference_intel.py` pins it to the constants, and a
   new `REFERENCE_*` constant must be added to the mirror or that test fails.
   Cross-module physical constants (the steel shared by the two laser models)

@@ -19,7 +19,7 @@ _PKG_ROOT = Path(__file__).resolve().parents[1]
 
 def _write_config(root: Path) -> Path:
     root.mkdir(parents=True, exist_ok=True)
-    manuscript = root / "manuscript"
+    manuscript = root / "docs/manuscript"
     manuscript.mkdir(parents=True, exist_ok=True)
     config = manuscript / "config.yaml"
     config.write_text(
@@ -110,7 +110,7 @@ def test_the_scanned_file_set_includes_the_preamble() -> None:
 
 def test_prose_paths_omit_a_preamble_that_does_not_exist(tmp_path: Path) -> None:
     """A tree without a preamble yields only its numbered sections."""
-    manuscript = tmp_path / "manuscript"
+    manuscript = tmp_path / "docs/manuscript"
     manuscript.mkdir(parents=True)
     (manuscript / "01_intro.md").write_text("# intro\n", encoding="utf-8")
     (manuscript / "README.md").write_text("# guide\n", encoding="utf-8")
@@ -124,7 +124,7 @@ def test_the_live_token_gate_can_actually_fail_on_the_preamble() -> None:
     shows the same membership check the gate performs now reports it.
     """
     variables = generate_variables(project_root=_PKG_ROOT)
-    preamble = (_PKG_ROOT / "manuscript" / "preamble.md").read_text(encoding="utf-8")
+    preamble = (_PKG_ROOT / "docs/manuscript" / "preamble.md").read_text(encoding="utf-8")
     contaminated = preamble + "\nversion {{GOLDFINGER_VERSIOM}}\n"
     found = set(re.findall(r"\{\{([A-Z0-9_]+)\}\}", contaminated))
     assert "GOLDFINGER_VERSIOM" in found

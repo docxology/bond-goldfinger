@@ -201,8 +201,8 @@ def test_harden_network_stops_immediately_on_an_edgeless_graph() -> None:
 
 
 def _write(root: Path, body: str) -> Path:
-    (root / "manuscript").mkdir(parents=True, exist_ok=True)
-    (root / "manuscript" / "config.yaml").write_text(body, encoding="utf-8")
+    (root / "docs/manuscript").mkdir(parents=True, exist_ok=True)
+    (root / "docs/manuscript" / "config.yaml").write_text(body, encoding="utf-8")
     return root
 
 
@@ -522,7 +522,7 @@ _IDENTITY_TOKENS = frozenset(
     }
 )
 
-#: Declared reference *inputs* — mirrored in ``manuscript/config.yaml`` and
+#: Declared reference *inputs* — mirrored in ``docs/manuscript/config.yaml`` and
 #: pinned by ``tests/test_reference_intel.py``. These are allowed to appear in
 #: prose as literals in principle (they are the stated intel), so they are out
 #: of scope for the hardcode scan; their drift is caught by the mirror gate.
@@ -800,7 +800,7 @@ def test_the_anti_hardcode_gate_can_actually_fail() -> None:
 def test_the_anti_hardcode_gate_covers_the_preamble_file() -> None:
     """Positive control for the widened file set: a paste in the preamble is caught."""
     variables = generate_variables(project_root=_PKG_ROOT)
-    preamble = _PKG_ROOT / "manuscript" / "preamble.md"
+    preamble = _PKG_ROOT / "docs/manuscript" / "preamble.md"
     assert preamble in manuscript_prose_paths(_PKG_ROOT)
     contaminated = re.sub(
         r"\{\{[A-Z0-9_]+\}\}",

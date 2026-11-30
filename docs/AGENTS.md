@@ -5,7 +5,7 @@
 Scope of this file: how an agent should work on **documentation** inside this
 package. For code directives see [`../AGENTS.md`](../AGENTS.md); for the
 operational checklist see [`agent_instructions.md`](agent_instructions.md); for
-manuscript-specific rules see [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md).
+manuscript-specific rules see [`docs/manuscript/AGENTS.md`](manuscript/AGENTS.md).
 
 ## What lives where
 
@@ -58,6 +58,6 @@ rg -n "template[_]code_project" .                   # expect zero hits
 git status                                          # expect clean after commit
 ```
 
-Documentation changes that touch `manuscript/` additionally need
+Documentation changes that touch `docs/manuscript/` additionally need
 `uv run python scripts/z_generate_manuscript_variables.py` and a passing
 `tests/test_manuscript_variables.py` token gate.

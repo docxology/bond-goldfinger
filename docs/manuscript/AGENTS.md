@@ -1,6 +1,6 @@
 # Manuscript directory — agent directives
 
-Repository-wide agent rules live in [`../docs/agent_instructions.md`](../docs/agent_instructions.md).
+Repository-wide agent rules live in [`../docs/agent_instructions.md`](../agent_instructions.md).
 This file covers manuscript-specific editing for the goldfinger package.
 
 ## Layer contract
