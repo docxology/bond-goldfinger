@@ -16,7 +16,7 @@ and `test_scripts_smoke.py`.
   every byte, and it carries a positive control that reintroduces the clock and shows the
   comparison go red. When you regenerate, this suite is the check that you introduced no drift.
 - **`test_reference_intel.py` pins the read-only `grand_slam:` mirror** in
-  `manuscript/config.yaml` to the `REFERENCE_*` constants (and pins the shared physical
+  `docs/manuscript/config.yaml` to the `REFERENCE_*` constants (and pins the shared physical
   constants across the two laser modules); a new constant that skips the mirror fails here.
 - **`test_guards_and_contracts.py` and `test_protocol_integration.py` protect the layer
   contract and the frozen discovery surface**; loosening one to admit a shortcut defeats it.

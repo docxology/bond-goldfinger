@@ -1,6 +1,6 @@
 """Manuscript variable hydration for the goldfinger manuscript.
 
-Reads ``manuscript/config.yaml`` for identity / publication metadata and
+Reads ``docs/manuscript/config.yaml`` for identity / publication metadata and
 combines it with the deterministic reference outputs of the six GRAND SLAM
 concept modules (market corner, reserve attack, layered vault defense, vault
 threat network, laser physics, laser thermal engagement) into a
@@ -16,7 +16,7 @@ figures, or tokens are added.
 
 Determinism: the map is a pure function of the committed tree. There is no
 clock anywhere in this module — the manuscript's own date is the committed
-``paper.date`` in ``manuscript/config.yaml``, so regenerating the token map
+``paper.date`` in ``docs/manuscript/config.yaml``, so regenerating the token map
 rewrites the persisted JSON byte for byte, including
 ``GOLDFINGER_VERSION_HASH`` (which hashes the whole map and would otherwise
 have been a run identifier rather than a content identifier).
@@ -117,12 +117,12 @@ def manuscript_prose_paths(project_root: Path) -> tuple[Path, ...]:
     never token-substituted.
 
     Args:
-        project_root: Package root containing ``manuscript/``.
+        project_root: Package root containing ``docs/manuscript/``.
 
     Returns:
         Sorted numbered sections followed by ``preamble.md`` when it exists.
     """
-    manuscript = project_root / "manuscript"
+    manuscript = project_root / "docs/manuscript"
     paths = sorted(manuscript.glob("[0-9]*.md"))
     preamble = manuscript / "preamble.md"
     if preamble.is_file():
@@ -131,14 +131,14 @@ def manuscript_prose_paths(project_root: Path) -> tuple[Path, ...]:
 
 
 def load_mission_config(project_root: Path) -> dict[str, Any]:
-    """Load ``manuscript/config.yaml`` from ``project_root`` (must exist)."""
-    config_path = project_root / "manuscript" / "config.yaml"
+    """Load ``docs/manuscript/config.yaml`` from ``project_root`` (must exist)."""
+    config_path = project_root / "docs/manuscript" / "config.yaml"
     if not config_path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {config_path}")
     with config_path.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
     if not isinstance(data, dict):
-        raise ValueError("manuscript/config.yaml must contain a YAML mapping")
+        raise ValueError("docs/manuscript/config.yaml must contain a YAML mapping")
     return data
 
 
@@ -154,12 +154,12 @@ def _manuscript_date(paper: Mapping[str, Any]) -> str:
     ``output/data/manuscript_variables.json`` (and the version hash derived
     from it) changed on every run while the surrounding prose claimed
     persisted artifacts carry no wall-clock dependence. The date is a property
-    of the manuscript, so it lives in ``manuscript/config.yaml`` under
+    of the manuscript, so it lives in ``docs/manuscript/config.yaml`` under
     ``paper.date`` and is required — there is no default to fall back to,
     because a defaulted date would be a hand-authored literal.
 
     Args:
-        paper: The ``paper:`` mapping from ``manuscript/config.yaml``.
+        paper: The ``paper:`` mapping from ``docs/manuscript/config.yaml``.
 
     Returns:
         The declared date as a string.
@@ -170,7 +170,7 @@ def _manuscript_date(paper: Mapping[str, Any]) -> str:
     raw = paper.get("date")
     if raw is None or str(raw).strip() == "":
         raise ValueError(
-            "manuscript/config.yaml must declare a non-empty paper.date — the "
+            "docs/manuscript/config.yaml must declare a non-empty paper.date — the "
             "manuscript date is a committed value, never a wall clock"
         )
     return str(raw).strip()

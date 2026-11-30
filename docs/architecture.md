@@ -109,7 +109,7 @@ farthest point that still melts within a threat window. Reference intel:
 **`mission.py`** — the BOND-API `MissionProvider`. See the next section.
 
 **`manuscript_variables.py`** — `generate_variables()` reads
-`manuscript/config.yaml` and the module `REFERENCE_*` constants and returns the
+`docs/manuscript/config.yaml` and the module `REFERENCE_*` constants and returns the
 `{{TOKEN}} → value` map declared by `GOLDFINGER_TOKENS`;
 `concept_module_names()` derives the module list from the package directory;
 `render_counts_markdown()` renders `docs/_generated/COUNTS.md`.
@@ -183,7 +183,7 @@ The **module `REFERENCE_*` constants are the source of truth.** The adapter,
 none of them repeats a literal — so the mission outcome, the numbered prose,
 and the figures cannot disagree.
 
-`manuscript/config.yaml` (`grand_slam:`) is a *mirror* of those constants for
+`docs/manuscript/config.yaml` (`grand_slam:`) is a *mirror* of those constants for
 human reading. No code path loads it: `load_mission_config` reads the file for
 identity and publication metadata only, and `generate_variables` takes every
 intel value from the imported constants. That mirror was previously described

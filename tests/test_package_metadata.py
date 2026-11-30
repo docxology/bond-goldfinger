@@ -2,7 +2,7 @@
 
 The package declares its version and identity in seven places: the Python
 package, the mission adapter's provenance string, ``pyproject.toml``,
-``manuscript/config.yaml``, ``CITATION.cff``, ``.zenodo.json``, and
+``docs/manuscript/config.yaml``, ``CITATION.cff``, ``.zenodo.json``, and
 ``codemeta.json``. Nothing keeps them in step automatically, and they had
 already drifted (the code said 0.2.0 while four metadata files still said
 0.1.0, so every provenance record disagreed with every citation).
@@ -47,7 +47,8 @@ def _json(name: str) -> dict[str, object]:
 
 
 def _manuscript_config() -> dict[str, object]:
-    data = yaml.safe_load((_PKG_ROOT / "manuscript" / "config.yaml").read_text(encoding="utf-8"))
+    config_path = _PKG_ROOT / "docs/manuscript" / "config.yaml"
+    data = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     assert isinstance(data, dict)
     return data
 
@@ -59,7 +60,7 @@ def _manuscript_config() -> dict[str, object]:
         ("CITATION.cff", str(_cff()["version"])),
         (".zenodo.json", str(_json(".zenodo.json")["version"])),
         ("codemeta.json", str(_json("codemeta.json")["version"])),
-        ("manuscript/config.yaml", str(dict(_manuscript_config()["paper"])["version"])),  # type: ignore[arg-type]
+        ("docs/manuscript/config.yaml", str(dict(_manuscript_config()["paper"])["version"])),  # type: ignore[arg-type]
     ],
 )
 def test_declared_version_matches_the_package(source: str, version: str) -> None:

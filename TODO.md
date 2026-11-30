@@ -70,13 +70,13 @@ never-melts cases are now distinguishable without a second call.
 into `output/data/manuscript_variables.json` and folded into
 `GOLDFINGER_VERSION_HASH`, so two consecutive regenerations wrote different
 bytes (md5 of the generated JSON: `c58b81e5…` then `cc58539a…`). Meanwhile
-`manuscript/01_introduction.md`, `02_methodology.md`, `05_experimental_setup.md`
+`docs/manuscript/01_introduction.md`, `02_methodology.md`, `05_experimental_setup.md`
 and `AGENTS.md` all claimed persisted artifacts carry no wall-clock dependence.
 The suite could not see it: *every* call site injected a fixed `now=`, so the
 default path — the one the generator script actually took — was never observed.
 *Resolution:* the clock is gone rather than pinned. The `now` parameter was
 removed outright, and the manuscript date is now the committed `paper.date` in
-`manuscript/config.yaml`, surfaced as `MANUSCRIPT_DATE` and required with no
+`docs/manuscript/config.yaml`, surfaced as `MANUSCRIPT_DATE` and required with no
 default (a defaulted date would be a hand-authored literal). The version hash
 is consequently a content identifier, not a run identifier.
 *Bound by:* `tests/test_regeneration_determinism.py` — runs the real generator
@@ -126,7 +126,7 @@ names `COUNTS.md`; remove the throwaway test and the suite is green again.
 Searching prose for `6` or `medium` returns false positives, not detections, so
 no sound substring gate exists. The hole is pinned to the mechanical rule by
 `test_unscannable_tokens_are_exactly_the_ones_the_rule_rejects` and disclosed in
-`manuscript/03_results.md:91-102`, `manuscript/06_reproducibility.md`,
+`docs/manuscript/03_results.md:91-102`, `docs/manuscript/06_reproducibility.md`,
 `docs/architecture.md:193-212`, and `AGENTS.md:74-83`. A hand-typed module count
 in prose is still not caught.
 *Done:* a gate that does not rely on substring search — e.g. rendering each
@@ -135,31 +135,31 @@ prose, so *any* literal standing where a token should be is detected regardless
 of its length or word-likeness. If that is judged not worth the machinery, the
 honest close is to move this to Known limitations rather than leave it open.
 *Demonstrate:* paste `6` in place of `{{GOLDFINGER_MODULE_COUNT}}` in
-`manuscript/03_results.md` and see `uv run pytest tests/test_guards_and_contracts.py -v`
+`docs/manuscript/03_results.md` and see `uv run pytest tests/test_guards_and_contracts.py -v`
 go red; restore the token and it goes green.
 
 **V4 — counts of things outside this package have no producer and no gate.**
 *(carried over from the audit — unresolved.)*
 The prose formerly said "across the 27-film fleet". The number was accurate but
 hand-authored: no token, no producer, no test. It was removed rather than
-derived — `manuscript/01_introduction.md:56` now says the fleet's size is a
+derived — `docs/manuscript/01_introduction.md:56` now says the fleet's size is a
 property of the fleet, and the prohibition is written into
-`manuscript/AGENTS.md:21`, `AGENTS.md:82-83`, and
+`docs/manuscript/AGENTS.md:21`, `AGENTS.md:82-83`, and
 `docs/agent_instructions.md:60-61`. Deriving one would require this package to
 read sibling packages or the suite roster, which its own scope rules forbid, so
 the rule currently rests on doctrine and review.
 *Done:* a lexical gate that rejects a fleet/sibling-package count reappearing in
-`manuscript/` prose (a pattern check over number-plus-fleet-noun constructions
+`docs/manuscript/` prose (a pattern check over number-plus-fleet-noun constructions
 is feasible where a value check is not), with a positive control that pastes one
 back in and sees it caught. If judged infeasible, close it by moving to Known
 limitations with that reasoning stated.
 *Demonstrate:* paste `across the 27-film fleet` into
-`manuscript/01_introduction.md`, run `uv run pytest tests/ -k manuscript -v`,
+`docs/manuscript/01_introduction.md`, run `uv run pytest tests/ -k manuscript -v`,
 expect a failure naming the offending phrase.
 
 **V5 — the greedy hardening "lower bound" claim is disclaimed, not measured.**
 `src/goldfinger/vault_threat_network.py:202-262` allocates budget greedily.
-`manuscript/07_scope_and_related_work.md:31-35` states the allocation "is not
+`docs/manuscript/07_scope_and_related_work.md:31-35` states the allocation "is not
 guaranteed optimal — it is reported as a lower bound on achievable effort lift",
 and no test compares it to anything, so the gap between greedy and optimal is
 unknown rather than bounded.
@@ -204,14 +204,14 @@ a bisection would be exact and cheaper.
 *Done:* bisection replaces the scan, reproducing the current reference answer to
 within the present step, and a test shows the result no longer moves when the
 tolerance is tightened (the current implementation does move when `step`
-changes). `manuscript/07_scope_and_related_work.md:44-46` — which states the
+changes). `docs/manuscript/07_scope_and_related_work.md:44-46` — which states the
 quantisation as a limitation — is updated in the same change.
 *Demonstrate:* `uv run pytest tests/test_laser_thermal.py -k range -v`.
 
 **E2 — second-generation currency-crisis variant.**
 `src/goldfinger/reserve_attack.py` implements only the first-generation
 (Flood–Garber) model, whose attack time is fully deterministic;
-`manuscript/07_scope_and_related_work.md:17-23` states the omission. An
+`docs/manuscript/07_scope_and_related_work.md:17-23` states the omission. An
 Obstfeld-style self-fulfilling variant would let the mission express the
 multiple-equilibria case. Out of scope until the mission needs it — recorded so
 the current single model is not mistaken for an oversight.
@@ -243,7 +243,7 @@ record, and `uv run pytest tests/test_mission.py -v` stays green.
   `tests/test_package_metadata.py` asserts both facts — the declared repository
   is the real one, and no DOI is declared anywhere — so neither is an unfinished
   field. Populate a DOI only if a deposit is actually made.
-- **`manuscript/config.yaml`'s `grand_slam:` block is a mirror, not a source.**
+- **`docs/manuscript/config.yaml`'s `grand_slam:` block is a mirror, not a source.**
   No code path loads it; the module `REFERENCE_*` constants are the source of
   truth. The audit found this block described as "the single source of truth from
   which every value is injected", which was false. The claim was corrected rather
@@ -252,13 +252,13 @@ record, and `uv run pytest tests/test_mission.py -v` stays green.
   and requires the block to declare exactly the six sub-blocks — so it cannot
   drift, but it still is not what the code reads.
 - **The anti-hardcode claim is scoped, not absolute.** The honest statement, now
-  carried in `docs/architecture.md:193-212` and `manuscript/03_results.md:91-102`, is:
+  carried in `docs/architecture.md:193-212` and `docs/manuscript/03_results.md:91-102`, is:
   *no **scannable** computed result value appears as a prose literal, and a
   per-token positive control proves each such value is detectable; hand-typed
   counts and category words remain unguarded by this scan.* The audit forced the
   softening; V3 is the open work to remove the caveat, and until it lands the
   scope above is the claim.
-- **There is no `manuscript/config.yaml.example`.** One existed, was advertised
+- **There is no `docs/manuscript/config.yaml.example`.** One existed, was advertised
   as a "reference copy of the configurable surface", raised `ScannerError` on
   load, and declared a stale version. It was deleted rather than repaired;
   `tests/test_reference_intel.py::test_every_yaml_file_under_manuscript_parses`
@@ -268,7 +268,7 @@ record, and `uv run pytest tests/test_mission.py -v` stays green.
   vault layers; static, symmetric, fully-known intrusion graph; energy-balance
   laser with no plasma shielding or latent heat; semi-infinite-solid thermal
   model with temperature-independent properties. All enumerated in
-  `manuscript/07_scope_and_related_work.md`. These are the modelling contract.
+  `docs/manuscript/07_scope_and_related_work.md`. These are the modelling contract.
 - **The mission records `wall_time_s=0.0`.** Deliberate: no wall-clock value may
   enter a persisted result, because it would make the outcome non-reproducible.
   Determinism beats instrumentation here.
@@ -364,7 +364,7 @@ clean; zero exemplar-lineage hits. (Do not restate those numbers elsewhere; cite
   `tests/test_guards_and_contracts.py` regex-rejects digit bound to a
   fleet/suite/package/sibling noun (e.g. `27-film`, `33 packages`) in the
   rendered prose, with a positive control pasting one back and seeing it
-  caught. The prose and `manuscript/06_reproducibility.md` were hardened so a
+  caught. The prose and `docs/manuscript/06_reproducibility.md` were hardened so a
   release year like `1964 film` is the *only* digit-plus-noun construction —
   deliberately not a fleet count.
 
@@ -373,8 +373,8 @@ clean; zero exemplar-lineage hits. (Do not restate those numbers elsewhere; cite
   reference graph at a small budget (`VAULT_VERIFY_BUDGET` = 3) showing the
   greedy allocation achieves the optimal lift (`VAULT_VERIFY_OPTIMAL_LIFT`,
   `VAULT_GREEDY_MATCHES_OPTIMAL`). Those values are computed by the pure core
-  and injected as manuscript tokens, and `manuscript/03_results.md` and
-  `manuscript/07_scope_and_related_work.md` now state the measured result.
+  and injected as manuscript tokens, and `docs/manuscript/03_results.md` and
+  `docs/manuscript/07_scope_and_related_work.md` now state the measured result.
 
 - **D1/D2 — doc call sites and the stale docstring.**
   `README.md` and `docs/AGENTS.md` bare `z_generate_counts.py` invocations now
@@ -410,16 +410,16 @@ clean; zero exemplar-lineage hits. (Do not restate those numbers elsewhere; cite
 
 ### Manuscript
 
-- New `manuscript/08_uncertainty.md` — an honest limitation/uncertainty
+- New `docs/manuscript/08_uncertainty.md` — an honest limitation/uncertainty
   section bound entirely to live engine output: elasticity sensitivity of the
   corner gain, the `1/P` lever of burn-through, and the measured
   greedy-vs-optimal vault hardening gap. New derived tokens
   (`MARKET_GAIN_PCT_LOW_ELASTICITY`, `MARKET_GAIN_PCT_HIGH_ELASTICITY`,
   `LASER_BURN_DOUBLE_POWER_S`, `VAULT_VERIFY_*`) are computed in
   `manuscript_variables.py`, never hand-typed.
-- `manuscript/03_results.md` and `07_scope_and_related_work.md` now state the
+- `docs/manuscript/03_results.md` and `07_scope_and_related_work.md` now state the
   measured hardening guarantee instead of a bare disclaimer;
-  `manuscript/06_reproducibility.md` documents the new V4 fleet-count gate.
+  `docs/manuscript/06_reproducibility.md` documents the new V4 fleet-count gate.
 
 ### Left for a future round
 
