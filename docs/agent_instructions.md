@@ -41,7 +41,7 @@ rather than stalling.
 | A model, formula, or algorithm | A module in `src/goldfinger/` — pure, typed, docstringed, no I/O, no `bond_api` |
 | Something the mission should report | An `_*_intel()` helper in `mission.py`, surfaced through the `results` payload |
 | A new number for the manuscript | `generate_variables()` **and** the `GOLDFINGER_TOKENS` tuple, then the `{{TOKEN}}` in the prose |
-| A new figure | A `plot_*` renderer in `figures/plots.py`, its name in `FIGURE_RENDERERS`, a label row in `manuscript/SYNTAX.md`, and an anchor in `03_results.md` |
+| A new figure | A `plot_*` renderer in `figures/plots.py`, its name in `FIGURE_RENDERERS`, a label row in `docs/manuscript/SYNTAX.md`, and an anchor in `03_results.md` |
 | A CLI | `scripts/` — argument parsing, printing, and file writing only; no computation |
 
 Never place business logic in `scripts/`. A script that computes something is a
@@ -55,10 +55,10 @@ defect even if it works.
   a persisted artifact. Do not reintroduce a `now=` parameter: an injectable
   clock still leaks on the default path, and pinned-`now` tests hid exactly
   that defect here once. Dates come from `paper.date` in
-  `manuscript/config.yaml` (`MANUSCRIPT_DATE`, required, no default).
+  `docs/manuscript/config.yaml` (`MANUSCRIPT_DATE`, required, no default).
   `tests/test_regeneration_determinism.py` regenerates twice across a
   wall-clock gap and compares bytes.
-- **No hand-authored metrics in prose.** Every number in `manuscript/` arrives
+- **No hand-authored metrics in prose.** Every number in `docs/manuscript/` arrives
   as a `{{TOKEN}}`; every number in `docs/` either cites
   `_generated/COUNTS.md` or describes the gate. Counts of modules, figures, and
   tokens are numbers too — they have tokens. The scan enforces this only for
@@ -70,7 +70,7 @@ defect even if it works.
   `REFERENCE_*` constants. The adapter, the token map, and the figures read
   those constants. Do not repeat a literal in a second place — that is how
   three "authoritative" values diverge. The `grand_slam:` block in
-  `manuscript/config.yaml` is a mirror no code loads; `test_reference_intel.py`
+  `docs/manuscript/config.yaml` is a mirror no code loads; `test_reference_intel.py`
   pins it to the constants, so adding a `REFERENCE_*` constant means updating
   the mirror too.
 - **Gates must be able to fail.** If you add an assertion, be able to state the

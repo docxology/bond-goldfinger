@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """GRAND SLAM manuscript variable + figure generation.
 
-Computes the ``{{TOKEN}} → value`` map from ``manuscript/config.yaml`` and the
+Computes the ``{{TOKEN}} → value`` map from ``docs/manuscript/config.yaml`` and the
 deterministic domain core, writes it to ``output/data/manuscript_variables.json``,
 renders one concept figure per model to ``output/figures/``, and prints a
 summary. Thin orchestrator — every value comes from ``src/goldfinger/``.

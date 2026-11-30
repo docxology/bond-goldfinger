@@ -30,7 +30,7 @@ computes, then the module's own docstring, which carries the model derivation.
   contract
 - [`../TODO.md`](../TODO.md) — real remaining work and declared integration
   points
-- [`../manuscript/`](../manuscript/) — the numbered report sections,
+- [`docs/manuscript/`](manuscript/) — the numbered report sections,
   `config.yaml` (identity, plus an unloaded mirror of the module
   reference intel), and `references.bib`; its
-  [`AGENTS.md`](../manuscript/AGENTS.md) covers the token protocol
+  [`AGENTS.md`](manuscript/AGENTS.md) covers the token protocol

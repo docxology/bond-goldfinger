@@ -22,7 +22,7 @@ Six pure domain modules across three attack surfaces (`market_attack.py`,
   token map both read; do not put logic there that belongs to a module.
 - **`REFERENCE_*` constants are the single source of truth** for reference intel. The adapter,
   the token map and the figures all read them; never repeat a literal elsewhere. The
-  read-only `grand_slam:` mirror in `manuscript/config.yaml` is pinned to those constants by
+  read-only `grand_slam:` mirror in `docs/manuscript/config.yaml` is pinned to those constants by
   `tests/test_reference_intel.py`, so a new constant must be added to the mirror.
 - **No clock anywhere in a persisted artifact.** Do not add a `now=` parameter to buy
   determinism back: an injectable clock is still a clock, and the injection sites are where

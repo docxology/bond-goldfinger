@@ -2,7 +2,7 @@
 
 Two claims used to be made in prose and enforced nowhere:
 
-1. ``manuscript/config.yaml``'s ``grand_slam:`` block "mirrors" the module
+1. ``docs/manuscript/config.yaml``'s ``grand_slam:`` block "mirrors" the module
    ``REFERENCE_*`` constants. Nothing read the block, so the two could drift
    silently — and a reader who trusted the YAML would read wrong intel.
 2. The two laser models describe "the same" reference steel plate. They did
@@ -40,7 +40,7 @@ _PKG_ROOT = Path(__file__).resolve().parents[1]
 
 def _grand_slam() -> dict[str, Any]:
     block = load_mission_config(_PKG_ROOT).get("grand_slam")
-    assert isinstance(block, dict), "manuscript/config.yaml must carry a grand_slam: mapping"
+    assert isinstance(block, dict), "docs/manuscript/config.yaml must carry a grand_slam: mapping"
     return block
 
 
@@ -120,7 +120,7 @@ def test_the_mirror_gate_can_actually_fail() -> None:
     same comparison the gate performs now fails.
     """
     perturbed = yaml.safe_load(
-        (_PKG_ROOT / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+        (_PKG_ROOT / "docs/manuscript" / "config.yaml").read_text(encoding="utf-8")
     )
     perturbed["grand_slam"]["market"]["reference_price"] = 9999.0
     assert perturbed["grand_slam"]["market"] != dict(REFERENCE_MODEL)
@@ -131,7 +131,7 @@ def test_the_mirror_gate_can_actually_fail() -> None:
 
 
 def test_every_yaml_file_under_manuscript_parses() -> None:
-    """Any YAML shipped in ``manuscript/`` must actually load.
+    """Any YAML shipped in ``docs/manuscript/`` must actually load.
 
     ``config.yaml.example`` used to sit here advertised as a "reference copy of
     the configurable surface" while raising ``ScannerError`` on load. It was
@@ -139,10 +139,10 @@ def test_every_yaml_file_under_manuscript_parses() -> None:
     """
     candidates = sorted(
         path
-        for path in (_PKG_ROOT / "manuscript").iterdir()
+        for path in (_PKG_ROOT / "docs/manuscript").iterdir()
         if path.suffix in {".yaml", ".yml"} or path.name.endswith((".yaml.example", ".yml.example"))
     )
-    assert candidates, "expected at least manuscript/config.yaml"
+    assert candidates, "expected at least docs/manuscript/config.yaml"
     for path in candidates:
         loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
         assert isinstance(loaded, dict), f"{path.name} must load as a YAML mapping"
