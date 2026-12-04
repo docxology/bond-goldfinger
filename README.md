@@ -3,6 +3,8 @@
 For the distribution version, checkout Python selection, dependency sources,
 and citation records, see [package maintenance](docs/package-maintenance.md).
 
+See the [documentation index](docs/README.md) for contributor guides and the manuscript.
+
 Film: **Goldfinger** (1964) · Mission codename: **GRAND SLAM**
 
 A PROJECT BOND film package that models the film's operational concepts as
