@@ -10,6 +10,7 @@ sections, with `{{VARIABLE}}` token substitution performed by
 |---|---|
 | `config.yaml` | Identity + publication metadata (loaded), plus a `grand_slam:` mirror of the module `REFERENCE_*` intel (**not** loaded; pinned by `tests/test_reference_intel.py`) |
 | `00_abstract.md` … `07_scope_and_related_work.md` | Numbered prose sections (token + figure sources) — **rendered**, so tokens here are live |
+| `08_uncertainty.md` | Uncertainty and sensitivity: how the headline numbers move when unobservable inputs shift — **rendered** |
 | `99_references.md` | Human-readable reference list, grouped by attack surface |
 | `references.bib` | Real BibTeX bibliography, merged into the compendium by `bond-manuscript` |
 | `preamble.md` | Header / identity block — **rendered**, so its six identity tokens are live and gated |
