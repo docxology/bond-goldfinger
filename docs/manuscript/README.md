@@ -4,7 +4,7 @@ This directory holds the report manuscripts rendered from the numbered markdown
 sections, with `{{VARIABLE}}` token substitution performed by
 `scripts/z_generate_manuscript_variables.py`.
 
-## File roles
+## Sections
 
 | File | Role |
 |---|---|
@@ -15,6 +15,18 @@ sections, with `{{VARIABLE}}` token substitution performed by
 | `references.bib` | Real BibTeX bibliography, merged into the compendium by `bond-manuscript` |
 | `preamble.md` | Header / identity block — **rendered**, so its six identity tokens are live and gated |
 | `SYNTAX.md` | Figure, citation, and variable syntax reference (a guide file: never substituted) |
+
+The numbered sections `00_abstract.md` through `99_references.md` (including
+`08_uncertainty.md`) are the rendering set; the other rows are sidecars.
+
+In filename order: [00_abstract.md](00_abstract.md),
+[01_introduction.md](01_introduction.md),
+[02_methodology.md](02_methodology.md), [03_results.md](03_results.md),
+[04_conclusion.md](04_conclusion.md),
+[05_experimental_setup.md](05_experimental_setup.md),
+[06_reproducibility.md](06_reproducibility.md),
+[07_scope_and_related_work.md](07_scope_and_related_work.md),
+[08_uncertainty.md](08_uncertainty.md), [99_references.md](99_references.md).
 
 There is deliberately no `config.yaml.example`. One used to sit here advertised
 as a "reference copy of the configurable surface"; it was stale (version 0.1.0
@@ -59,5 +71,16 @@ Four tests gate this:
   enumerated list.
 
 Regenerate: `uv run python scripts/z_generate_manuscript_variables.py`
+
+## Render
+
+Prerequisites: Python 3.11+ with `uv`; Pandoc 3.x and XeLaTeX for the PDF.
+
+```bash
+uv run python scripts/z_generate_manuscript_variables.py
+```
+
+Writes `output/data/manuscript_variables.json` and the token-resolved sections
+to `output/manuscript/`. Build the PDF from `output/manuscript/` with Pandoc.
 
 See also: `../docs/agent_instructions.md` and `../AGENTS.md`.
