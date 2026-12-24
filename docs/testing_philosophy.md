@@ -82,6 +82,7 @@ declared in more than one file, write the test that compares them.
 | `test_package_metadata.py` | Version and identity agreement across `pyproject.toml`, `docs/manuscript/config.yaml`, `CITATION.cff`, `.zenodo.json`, `codemeta.json`, the package, and the provenance string — plus the absence of fabricated DOIs and repository URLs |
 | `test_figures.py` | PNG render, and byte-level determinism parametrised over **every** exported renderer (two fresh directories, plus an overwrite in place) |
 | `test_scripts_smoke.py` | Subprocess runs of the thin CLIs and both generators via `sys.executable`, in a sandbox copy of the tree |
+| `test_claim_ledger.py` | Resolves every `{{TOKEN}}` in `data/claim_ledger.yaml` through `generate_variables()` and rejects a claim that hand-types a digit, with a positive control |
 
 ## Error branches
 
@@ -106,6 +107,10 @@ uv run pytest tests/ --cov=src --cov-fail-under=90     # the gate
 uv run pytest tests/test_vault_threat_network.py -v    # one module
 uv run pytest tests/ -k convergence -v                 # one behaviour
 ```
+
+The same gate runs automatically in
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on pushes to `main`
+and on pull requests.
 
 After a gated run, refresh the generated counts with the numbers you actually
 observed:

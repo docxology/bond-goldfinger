@@ -37,6 +37,10 @@ def _write_config(root: Path) -> Path:
         '  - "vault defense"\n',
         encoding="utf-8",
     )
+    (root / "pyproject.toml").write_text(
+        '[project]\nname = "goldfinger"\nrequires-python = ">=3.11"\n',
+        encoding="utf-8",
+    )
     return root
 
 
@@ -79,6 +83,82 @@ def test_generate_variables_version_hash_is_stable(tmp_path: Path) -> None:
     a = generate_variables(project_root=root)
     b = generate_variables(project_root=root)
     assert a["GOLDFINGER_VERSION_HASH"] == b["GOLDFINGER_VERSION_HASH"]
+
+
+def test_python_requires_token_matches_pyproject() -> None:
+    variables = generate_variables(project_root=_PKG_ROOT)
+    assert variables["GOLDFINGER_PYTHON_REQUIRES"] == ">=3.11"
+
+
+def test_python_requires_token_tracks_pyproject(tmp_path: Path) -> None:
+    """Positive control: the token follows the declared metadata, not a literal."""
+    root = _write_config(tmp_path)
+    (root / "pyproject.toml").write_text(
+        '[project]\nname = "goldfinger"\nrequires-python = ">=3.12"\n',
+        encoding="utf-8",
+    )
+    variables = generate_variables(project_root=root)
+    assert variables["GOLDFINGER_PYTHON_REQUIRES"] == ">=3.12"
+
+
+def test_generate_variables_requires_pyproject(tmp_path: Path) -> None:
+    root = _write_config(tmp_path)
+    (root / "pyproject.toml").unlink()
+    with pytest.raises(FileNotFoundError, match="pyproject.toml"):
+        generate_variables(project_root=root)
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ('project = "not-a-table"\n', r"must contain a \[project\] table"),
+        ('[project]\nname = "goldfinger"\n', "non-empty project.requires-python"),
+        (
+            '[project]\nname = "goldfinger"\nrequires-python = "  "\n',
+            "non-empty project.requires-python",
+        ),
+    ],
+)
+def test_generate_variables_rejects_invalid_pyproject(
+    tmp_path: Path, body: str, message: str
+) -> None:
+    root = _write_config(tmp_path)
+    (root / "pyproject.toml").write_text(body, encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        generate_variables(project_root=root)
+
+
+def test_vault_priority_layer_agrees_with_marginal_improvements() -> None:
+    from goldfinger.vault_security import REFERENCE_RATINGS, marginal_improvements
+
+    variables = generate_variables(project_root=_PKG_ROOT)
+    assert variables["VAULT_PRIORITY_LAYER"] == marginal_improvements(REFERENCE_RATINGS)[0][0]
+    results = (_PKG_ROOT / "docs" / "manuscript" / "03_results.md").read_text(encoding="utf-8")
+    assert "{{VAULT_PRIORITY_LAYER}}" in results
+
+
+def test_market_gain_sensitivity_token_matches_computed_deviation() -> None:
+    from goldfinger.market_attack import REFERENCE_MODEL, price_gain
+
+    model = REFERENCE_MODEL
+    base = price_gain(
+        model["reference_price"], model["supply_0"], model["fraction_removed"], model["elasticity"]
+    )
+    low = price_gain(
+        model["reference_price"],
+        model["supply_0"],
+        model["fraction_removed"],
+        model["elasticity"] * 0.9,
+    )
+    high = price_gain(
+        model["reference_price"],
+        model["supply_0"],
+        model["fraction_removed"],
+        model["elasticity"] * 1.1,
+    )
+    expected = max(abs(low - base), abs(high - base)) / base * 100.0
+    variables = generate_variables(project_root=_PKG_ROOT)
+    assert float(variables["MARKET_GAIN_SENSITIVITY_PCT"]) == pytest.approx(expected, abs=0.05)
 
 
 def test_all_manuscript_tokens_are_generated_live() -> None:

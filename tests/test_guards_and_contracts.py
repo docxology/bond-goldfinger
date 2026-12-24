@@ -203,6 +203,10 @@ def test_harden_network_stops_immediately_on_an_edgeless_graph() -> None:
 def _write(root: Path, body: str) -> Path:
     (root / "docs/manuscript").mkdir(parents=True, exist_ok=True)
     (root / "docs/manuscript" / "config.yaml").write_text(body, encoding="utf-8")
+    (root / "pyproject.toml").write_text(
+        '[project]\nname = "goldfinger"\nrequires-python = ">=3.11"\n',
+        encoding="utf-8",
+    )
     return root
 
 
@@ -517,6 +521,7 @@ _IDENTITY_TOKENS = frozenset(
         "GOLDFINGER_AFFILIATION",
         "GOLDFINGER_KEYWORDS",
         "GOLDFINGER_SEED",
+        "GOLDFINGER_PYTHON_REQUIRES",
         "MANUSCRIPT_DATE",
         "GOLDFINGER_VERSION_HASH",
     }
@@ -582,6 +587,7 @@ _COMPUTED_RESULT_TOKENS = frozenset(
         "VAULT_VERDICT",
         "VAULT_PENETRATION_PCT",
         "VAULT_WEAKEST",
+        "VAULT_PRIORITY_LAYER",
         "VAULT_ZONE_COUNT",
         "VAULT_MIN_EFFORT",
         "VAULT_HARDENED_EFFORT",
@@ -594,6 +600,7 @@ _COMPUTED_RESULT_TOKENS = frozenset(
         "LASER_BURN_THROUGH_S",
         "MARKET_GAIN_PCT_LOW_ELASTICITY",
         "MARKET_GAIN_PCT_HIGH_ELASTICITY",
+        "MARKET_GAIN_SENSITIVITY_PCT",
         "LASER_BURN_DOUBLE_POWER_S",
         "LASER_SEVERITY",
         "LASER_EFFECTIVE_RANGE_M",
@@ -617,6 +624,7 @@ _UNSCANNABLE_RESULT_TOKENS: dict[str, str] = {
     "VAULT_LAYER_COUNT": "bare small integer",
     "VAULT_VERDICT": "categorical word",
     "VAULT_WEAKEST": "layer name, also ordinary prose",
+    "VAULT_PRIORITY_LAYER": "layer name, also ordinary prose",
     "VAULT_ZONE_COUNT": "bare small integer",
     "VAULT_WEAK_PATH_EDGES": "bare small integer",
     "VAULT_CRITICAL_EDGES": "bare small integer",

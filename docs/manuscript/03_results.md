@@ -26,8 +26,8 @@ The {{VAULT_LAYER_COUNT}} concentric layers of the reference vault score
 **{{VAULT_SCORE}}** — classified **{{VAULT_VERDICT}}** security — with an
 overall sequential-penetration probability of
 **{{VAULT_PENETRATION_PCT}}%**. The weakest layer is the
-**{{VAULT_WEAKEST}}**, which is where fortification yields the greatest
-marginal composite gain.
+**{{VAULT_WEAKEST}}**; because the composite score is weighted, the largest
+marginal fortification gain is at **{{VAULT_PRIORITY_LAYER}}**.
 
 ![Fort Knox-style layered defense: per-layer ratings and composite defense-in-depth score.](output/figures/vault_layered_score.png){#fig:vault}
 

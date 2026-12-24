@@ -19,10 +19,10 @@ input, we evaluate the model at $\pm 10\%$ around it:
 - $\eta$ raised 10% (steeper demand reacting more): gain
   **{{MARKET_GAIN_PCT_HIGH_ELASTICITY}}%**
 
-The swing is asymmetric in the *direction that hurts the corner*: a 10% error
-in the elasticity assumption moves the headline by more than a third of its
-own value. Any decision that leans on the absolute gain figure — rather than
-on the direction and the shock itself — should carry this band.
+The swing is asymmetric: a 10% error in the elasticity assumption moves the
+headline by up to **{{MARKET_GAIN_SENSITIVITY_PCT}}%** of its own value. Any
+decision that leans on the absolute gain figure — rather than on the direction
+and the shock itself — should carry this band.
 
 ## Laser burn-through: the $1/P$ lever
 

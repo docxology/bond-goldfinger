@@ -52,6 +52,22 @@ def test_layered_score_out_of_range_raises() -> None:
         layered_security_score({"perimeter": "high"})
 
 
+def test_layered_score_rejects_negative_weight() -> None:
+    with pytest.raises(ValueError, match="must be non-negative"):
+        layered_security_score({"perimeter": 0.5}, {"perimeter": -1.0})
+
+
+@pytest.mark.parametrize("weight", [float("nan"), float("inf"), float("-inf")])
+def test_layered_score_rejects_non_finite_weight(weight: float) -> None:
+    with pytest.raises(ValueError, match="must be finite"):
+        layered_security_score({"perimeter": 0.5}, {"perimeter": weight})
+
+
+def test_layered_score_rejects_non_numeric_weight() -> None:
+    with pytest.raises(TypeError, match="must be a number"):
+        layered_security_score({"perimeter": 0.5}, {"perimeter": "heavy"})  # type: ignore[arg-type]
+
+
 def test_penetration_product_rule() -> None:
     # Two independent layers rated 0.5 -> penetration (0.5)^2.
     assert penetration_probability({"perimeter": 0.5, "fence": 0.5}) == pytest.approx(0.25)
@@ -114,6 +130,18 @@ def test_marginal_improvements_ranks_lowest_layer_first() -> None:
 def test_marginal_improvements_invalid_delta() -> None:
     with pytest.raises(ValueError):
         marginal_improvements({"perimeter": 0.5}, delta=0.0)
+
+
+@pytest.mark.parametrize("delta", ["0.1", True])
+def test_marginal_improvements_rejects_non_numeric_delta(delta: object) -> None:
+    with pytest.raises(ValueError, match="delta must be a positive number"):
+        marginal_improvements({"perimeter": 0.5}, delta=delta)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("delta", [float("nan"), float("inf"), float("-inf")])
+def test_marginal_improvements_rejects_non_finite_delta(delta: float) -> None:
+    with pytest.raises(ValueError, match="delta must be finite"):
+        marginal_improvements({"perimeter": 0.5}, delta=delta)
 
 
 def test_verdict_thresholds() -> None:

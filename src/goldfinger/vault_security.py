@@ -81,6 +81,16 @@ def _rating(value: float, label: str) -> float:
     return float(value)
 
 
+def _non_negative_finite(value: float, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{label} must be a number")
+    if not math.isfinite(value):
+        raise ValueError(f"{label} must be finite")
+    if value < 0:
+        raise ValueError(f"{label} must be non-negative")
+    return float(value)
+
+
 def _require_layers(ratings: Mapping[str, float]) -> None:
     if not ratings:
         raise ValueError("ratings must not be empty")
@@ -108,7 +118,7 @@ def layered_security_score(
     total_score = 0.0
     for name, raw_rating in ratings.items():
         rating = _rating(raw_rating, f"ratings[{name!r}]")
-        weight = float(weights.get(name, 1.0))
+        weight = _non_negative_finite(weights.get(name, 1.0), f"weights[{name!r}]")
         total_weight += weight
         total_score += rating * weight
     if total_weight == 0.0:
@@ -204,7 +214,11 @@ def marginal_improvements(
     fortification priority list.
     """
     _require_layers(ratings)
-    if isinstance(delta, bool) or not isinstance(delta, (int, float)) or delta <= 0:
+    if isinstance(delta, bool) or not isinstance(delta, (int, float)):
+        raise ValueError("delta must be a positive number")
+    if not math.isfinite(delta):
+        raise ValueError("delta must be finite")
+    if delta <= 0:
         raise ValueError("delta must be a positive number")
     base = layered_security_score(ratings, weights)
     gains: list[tuple[str, float]] = []
