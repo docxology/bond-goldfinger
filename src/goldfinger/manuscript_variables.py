@@ -29,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import tomllib
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -61,6 +62,7 @@ from goldfinger.reserve_attack import (
 from goldfinger.vault_security import (
     REFERENCE_RATINGS,
     layered_security_score,
+    marginal_improvements,
     penetration_probability,
     vault_security_verdict,
     weakest_layer,
@@ -176,6 +178,36 @@ def _manuscript_date(paper: Mapping[str, Any]) -> str:
     return str(raw).strip()
 
 
+def _python_requires(root: Path) -> str:
+    """The package's declared Python floor, read from ``pyproject.toml``.
+
+    The manuscript quotes this token instead of typing a version string, so
+    the prose cannot drift from ``project.requires-python``.
+
+    Args:
+        root: Package root containing ``pyproject.toml``.
+
+    Returns:
+        The ``requires-python`` specifier as declared.
+
+    Raises:
+        FileNotFoundError: If ``pyproject.toml`` is absent.
+        ValueError: If the project table or ``requires-python`` is missing.
+    """
+    pyproject = root / "pyproject.toml"
+    if not pyproject.is_file():
+        raise FileNotFoundError(f"pyproject.toml not found: {pyproject}")
+    with pyproject.open("rb") as handle:
+        data = tomllib.load(handle)
+    project = data.get("project")
+    if not isinstance(project, dict):
+        raise ValueError("pyproject.toml must contain a [project] table")
+    requires = project.get("requires-python")
+    if not isinstance(requires, str) or not requires.strip():
+        raise ValueError("pyproject.toml must declare a non-empty project.requires-python")
+    return requires.strip()
+
+
 def generate_variables(
     require_analysis_outputs: bool = True,
     project_root: Path | None = None,
@@ -224,6 +256,7 @@ def generate_variables(
     )
     ratings = REFERENCE_RATINGS
     score = layered_security_score(ratings)
+    priority_layer = marginal_improvements(ratings)[0][0]
     phys = REFERENCE_PHYSICS
     t_burn = burn_through_time(
         phys["power"],
@@ -300,6 +333,7 @@ def generate_variables(
     gain_high = price_gain(
         model["reference_price"], model["supply_0"], model["fraction_removed"], elasticity_high
     )
+    gain_sensitivity = max(abs(gain_low - gain), abs(gain_high - gain)) / gain * 100.0
     burned_at_double_power = burn_through_time(
         phys["power"] * 2.0,
         phys["area"],
@@ -311,6 +345,7 @@ def generate_variables(
     )
 
     manuscript_date = _manuscript_date(paper)
+    python_requires = _python_requires(root)
     version = str(paper.get("version", __version__))
 
     variables: dict[str, str] = {
@@ -319,6 +354,7 @@ def generate_variables(
         "GOLDFINGER_CODENAME": "GRAND SLAM",
         "GOLDFINGER_FILM": "Goldfinger (1964)",
         "GOLDFINGER_VERSION": version,
+        "GOLDFINGER_PYTHON_REQUIRES": python_requires,
         "MANUSCRIPT_DATE": manuscript_date,
         "GOLDFINGER_AUTHOR": str(author.get("name", "Daniel Ari Friedman")),
         "GOLDFINGER_ORCID": str(author.get("orcid", "")),
@@ -358,6 +394,7 @@ def generate_variables(
         "VAULT_VERDICT": vault_security_verdict(score),
         "VAULT_PENETRATION_PCT": f"{penetration_probability(ratings) * 100:.4g}",
         "VAULT_WEAKEST": weakest,
+        "VAULT_PRIORITY_LAYER": priority_layer,
         # Vault network penetration / hardening
         "VAULT_ZONE_COUNT": str(len(REFERENCE_GRAPH)),
         "VAULT_HARDENING_BUDGET": str(hardening["budget"]),
@@ -396,6 +433,7 @@ def generate_variables(
         # Sensitivity / uncertainty (live-derived, for the uncertainty section)
         "MARKET_GAIN_PCT_LOW_ELASTICITY": _fmt(gain_low * 100, 1),
         "MARKET_GAIN_PCT_HIGH_ELASTICITY": _fmt(gain_high * 100, 1),
+        "MARKET_GAIN_SENSITIVITY_PCT": _fmt(gain_sensitivity, 1),
         "LASER_BURN_DOUBLE_POWER_S": _fmt(burned_at_double_power, 3),
         # Environment / reproducibility
         "GOLDFINGER_SEED": str(MISSION_SEED),
@@ -422,6 +460,7 @@ GOLDFINGER_TOKENS: tuple[str, ...] = (
     "GOLDFINGER_CODENAME",
     "GOLDFINGER_FILM",
     "GOLDFINGER_VERSION",
+    "GOLDFINGER_PYTHON_REQUIRES",
     "MANUSCRIPT_DATE",
     "GOLDFINGER_AUTHOR",
     "GOLDFINGER_ORCID",
@@ -459,6 +498,7 @@ GOLDFINGER_TOKENS: tuple[str, ...] = (
     "VAULT_VERDICT",
     "VAULT_PENETRATION_PCT",
     "VAULT_WEAKEST",
+    "VAULT_PRIORITY_LAYER",
     "VAULT_ZONE_COUNT",
     "VAULT_HARDENING_BUDGET",
     "VAULT_GAIN_PER_UNIT",
@@ -473,6 +513,7 @@ GOLDFINGER_TOKENS: tuple[str, ...] = (
     # Sensitivity / uncertainty
     "MARKET_GAIN_PCT_LOW_ELASTICITY",
     "MARKET_GAIN_PCT_HIGH_ELASTICITY",
+    "MARKET_GAIN_SENSITIVITY_PCT",
     "LASER_BURN_DOUBLE_POWER_S",
     # Laser (scalar + thermal)
     "LASER_POWER_W",

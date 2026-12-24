@@ -1,19 +1,31 @@
 # Claim ledger — goldfinger (GRAND SLAM)
 
 # Registers sourced numeric claims for evidence-registry validation. Each
-# claim points at the deterministic source that backs it; no claim is a
-# hand-authored constant in prose.
+# claim references manuscript tokens instead of typing a derived value, so the
+# claim always renders from the deterministic token map. The gate
+# `tests/test_claim_ledger.py` resolves every placeholder and rejects a claim
+# that hand-types a digit.
 
 claims:
   - id: "market_price_gain"
-    claim: "a 30 percent supply cut at elasticity 1.25 raises price by ~33 percent"
+    claim: "a {{MARKET_FRACTION_REMOVED}} percent supply cut at elasticity {{MARKET_ELASTICITY}} raises price by ~{{MARKET_PRICE_GAIN_PCT}} percent"
     source: "goldfinger.market_attack.price_gain(REFERENCE_MODEL)"
-    token: "MARKET_PRICE_GAIN_PCT"
+    tokens:
+      - "MARKET_FRACTION_REMOVED"
+      - "MARKET_ELASTICITY"
+      - "MARKET_PRICE_GAIN_PCT"
   - id: "vault_composite_score"
-    claim: "the reference vault scores ~0.780 (medium security), penetration ~0.009 percent"
+    claim: "the reference vault scores ~{{VAULT_SCORE}} ({{VAULT_VERDICT}} security), penetration ~{{VAULT_PENETRATION_PCT}} percent"
     source: "goldfinger.vault_security.layered_security_score / penetration_probability"
-    token: "VAULT_SCORE / VAULT_PENETRATION_PCT"
+    tokens:
+      - "VAULT_SCORE"
+      - "VAULT_VERDICT"
+      - "VAULT_PENETRATION_PCT"
   - id: "laser_burn_through"
-    claim: "a 5000 W beam with 0.6 absorptivity burns a 50 mm steel plate in ~0.72 s"
+    claim: "a {{LASER_POWER_W}} W beam with {{LASER_ABSORPTIVITY}} absorptivity burns a {{LASER_THICKNESS_MM}} mm steel plate in ~{{LASER_BURN_THROUGH_S}} s"
     source: "goldfinger.laser_physics.burn_through_time(REFERENCE_PHYSICS)"
-    token: "LASER_BURN_THROUGH_S"
+    tokens:
+      - "LASER_POWER_W"
+      - "LASER_ABSORPTIVITY"
+      - "LASER_THICKNESS_MM"
+      - "LASER_BURN_THROUGH_S"

@@ -93,6 +93,10 @@ uv run mypy src/goldfinger scripts
 rg -n "template[_]code_project" .        # expect zero hits
 ```
 
+The same gate runs automatically in CI via
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on every push to
+`main` and every pull request.
+
 Then regenerate anything derived and confirm the tree is clean:
 
 ```bash

@@ -1,9 +1,9 @@
 # tests/ — real data, real computation
 
-Sixteen modules: a per-concept suite for each domain module, plus `test_figures.py`,
+Seventeen modules: a per-concept suite for each domain module, plus `test_figures.py`,
 `test_manuscript_variables.py`, `test_guards_and_contracts.py`, `test_protocol_integration.py`,
-`test_package_metadata.py`, `test_reference_intel.py`, `test_regeneration_determinism.py`
-and `test_scripts_smoke.py`.
+`test_package_metadata.py`, `test_reference_intel.py`, `test_regeneration_determinism.py`,
+`test_claim_ledger.py` and `test_scripts_smoke.py`.
 
 ## Rules
 

@@ -79,7 +79,7 @@ covered without anyone remembering to add it.
 
 ## Software environment
 
-- Python: as resolved by `uv` (the package requires `>=3.10`)
+- Python: as resolved by `uv` (the package requires `{{GOLDFINGER_PYTHON_REQUIRES}}`)
 - Dependencies: NumPy, Matplotlib, PyYAML, and the frozen `bond-api` protocol
   plus `bond-utilities` (local path dependencies declared in `pyproject.toml`
   under `[tool.uv.sources]`; both travel in-tree as vendored copies under
