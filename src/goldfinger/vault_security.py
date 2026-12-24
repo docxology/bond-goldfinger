@@ -96,6 +96,20 @@ def _require_layers(ratings: Mapping[str, float]) -> None:
         raise ValueError("ratings must not be empty")
 
 
+def _require_known_layers(ratings: Mapping[str, float]) -> None:
+    """Reject ratings maps that rate a layer not in :data:`LAYER_ORDER`.
+
+    A mistyped layer name would otherwise be silently dropped by the
+    sequential models, returning a confident wrong security figure. Every
+    ratings-consuming entry point validates the key set the same way.
+    """
+    _require_layers(ratings)
+    unknown = sorted(name for name in ratings if name not in LAYER_ORDER)
+    if unknown:
+        names = ", ".join(repr(name) for name in unknown)
+        raise ValueError(f"unknown layer(s) not in LAYER_ORDER: {names}")
+
+
 def layered_security_score(
     ratings: Mapping[str, float],
     weights: Mapping[str, float] = DEFAULT_WEIGHTS,
@@ -103,7 +117,9 @@ def layered_security_score(
     """Weighted defense-in-depth score in ``[0, 1]``.
 
     Args:
-        ratings: Layer name → strength rating in ``[0, 1]``.
+        ratings: Layer name → strength rating in ``[0, 1]``. Every key must be
+            a member of :data:`LAYER_ORDER`; an unknown layer raises
+            ``ValueError``.
         weights: Layer name → weight (defaults to :data:`DEFAULT_WEIGHTS`).
             Layers present in ``ratings`` but absent from ``weights`` count as
             weight ``1.0``; layers present in ``weights`` but not ``ratings``
@@ -113,7 +129,7 @@ def layered_security_score(
         ``sum(r * w) / sum(w)`` over the layers that have both a rating and a
         weight.
     """
-    _require_layers(ratings)
+    _require_known_layers(ratings)
     total_weight = 0.0
     total_score = 0.0
     for name, raw_rating in ratings.items():
@@ -129,10 +145,11 @@ def layered_security_score(
 def penetration_probability(ratings: Mapping[str, float]) -> float:
     """Probability an intruder breaches every ordered layer.
 
-    Layers are traversed in :data:`LAYER_ORDER`; any layer rated outside
-    ``[0, 1]`` raises. Returns the product of ``(1 - r_i)``.
+    Layers are traversed in :data:`LAYER_ORDER`; any unknown layer key or any
+    rating outside ``[0, 1]`` raises ``ValueError``. Returns the product of
+    ``(1 - r_i)``.
     """
-    _require_layers(ratings)
+    _require_known_layers(ratings)
     prob = 1.0
     for name in LAYER_ORDER:
         if name not in ratings:
@@ -158,9 +175,11 @@ def expected_breach_time(
     .. math:: E[T] = t \\sum_i \\prod_{j < i} (1 - r_j),
 
     over the rated layers in traversal order (unrated layers are not
-    attempted).
+    attempted). Unknown layer keys and out-of-range ratings raise
+    ``ValueError``.
     """
     _positive(per_layer_time, "per_layer_time")
+    _require_known_layers(ratings)
     expected = 0.0
     pass_through = 1.0
     for name in LAYER_ORDER:
@@ -183,24 +202,18 @@ def _positive(value: float, label: str) -> None:
 def weakest_layer(ratings: Mapping[str, float]) -> str:
     """Name of the lowest-rated layer (ties broken by :data:`LAYER_ORDER`).
 
-    Only layers that appear in :data:`LAYER_ORDER` are candidates: a rating map
-    whose keys are all outside the traversal order has no weakest layer and
-    raises ``ValueError``. A map in which every layer is rated ``1.0`` is
-    perfectly valid and returns the first layer in :data:`LAYER_ORDER`.
+    Every key in ``ratings`` must be a member of :data:`LAYER_ORDER`; an
+    unknown layer raises ``ValueError``. A map in which every layer is rated
+    ``1.0`` is perfectly valid and returns the first layer in
+    :data:`LAYER_ORDER`.
     """
-    _require_layers(ratings)
-    weakest: str | None = None
-    weakest_rating = math.inf
-    for name in LAYER_ORDER:
-        if name not in ratings:
-            continue
-        rating = _rating(ratings[name], f"ratings[{name!r}]")
-        if rating < weakest_rating:
-            weakest_rating = rating
-            weakest = name
-    if weakest is None:
-        raise ValueError("no rated layer appears in LAYER_ORDER")
-    return weakest
+    _require_known_layers(ratings)
+    rated = [
+        (name, _rating(ratings[name], f"ratings[{name!r}]"))
+        for name in LAYER_ORDER
+        if name in ratings
+    ]
+    return min(rated, key=lambda item: item[1])[0]
 
 
 def marginal_improvements(
@@ -211,9 +224,9 @@ def marginal_improvements(
     """Rank layers by the composite-score gain from raising each by ``delta``.
 
     Returns an ordered tuple of ``(layer, gain)`` descending by gain — the
-    fortification priority list.
+    fortification priority list. Unknown layer keys raise ``ValueError``.
     """
-    _require_layers(ratings)
+    _require_known_layers(ratings)
     if isinstance(delta, bool) or not isinstance(delta, (int, float)):
         raise ValueError("delta must be a positive number")
     if not math.isfinite(delta):

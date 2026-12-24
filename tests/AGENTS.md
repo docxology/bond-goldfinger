@@ -1,9 +1,12 @@
 # tests/ — real data, real computation
 
-Seventeen modules: a per-concept suite for each domain module, plus `test_figures.py`,
+Seventeen modules: one per concept module and the mission adapter
+(`test_market_attack.py`, `test_reserve_attack.py`, `test_vault_security.py`,
+`test_vault_threat_network.py`, `test_laser_physics.py`, `test_laser_thermal.py`,
+`test_mission.py`), plus ten cross-cutting files (`test_figures.py`,
 `test_manuscript_variables.py`, `test_guards_and_contracts.py`, `test_protocol_integration.py`,
 `test_package_metadata.py`, `test_reference_intel.py`, `test_regeneration_determinism.py`,
-`test_claim_ledger.py` and `test_scripts_smoke.py`.
+`test_claim_ledger.py`, `test_scripts_smoke.py` and `test_vendor_provenance.py`).
 
 ## Rules
 

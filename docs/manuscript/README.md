@@ -80,7 +80,26 @@ Prerequisites: Python 3.11+ with `uv`; Pandoc 3.x and XeLaTeX for the PDF.
 uv run python scripts/z_generate_manuscript_variables.py
 ```
 
-Writes `output/data/manuscript_variables.json` and the token-resolved sections
-to `output/manuscript/`. Build the PDF from `output/manuscript/` with Pandoc.
+Writes:
+
+- `output/data/manuscript_variables.json` — the `{{TOKEN}} → value` map.
+- `output/figures/*.png` — the concept figures.
+- `output/manuscript/*.md` — token-substituted copies of the numbered sections
+  and `preamble.md`, with figure links rebased from `output/figures/` to
+  `../figures/` so they resolve from the rendered directory.
+
+Build the PDF from the rendered copies:
+
+```bash
+pandoc output/manuscript/*.md --citeproc \
+  --bibliography=docs/manuscript/references.bib \
+  --resource-path=output/manuscript:output \
+  -o output/manuscript/goldfinger.pdf
+```
+
+`--resource-path` resolves the rebased `../figures/...` links against
+`output/manuscript/` (→ `output/figures/`). The rendered copies are generated
+artifacts: never edit them by hand, and re-run the generator after changing the
+source sections or reference intel.
 
 See also: `../docs/agent_instructions.md` and `../AGENTS.md`.

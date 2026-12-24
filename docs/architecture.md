@@ -112,7 +112,9 @@ farthest point that still melts within a threat window. Reference intel:
 `docs/manuscript/config.yaml` and the module `REFERENCE_*` constants and returns the
 `{{TOKEN}} → value` map declared by `GOLDFINGER_TOKENS`;
 `concept_module_names()` derives the module list from the package directory;
-`render_counts_markdown()` renders `docs/_generated/COUNTS.md`.
+`render_manuscript_sections()` substitutes the tokens into the rendered prose
+and rebases figure links for `output/manuscript/`; `render_counts_markdown()`
+renders `docs/_generated/COUNTS.md`.
 
 **`figures/plots.py`** — one renderer per concept model, listed in
 `figures.FIGURE_RENDERERS`, each writing a deterministic PNG to

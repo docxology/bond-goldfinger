@@ -68,6 +68,12 @@ def test_price_gain_matches_direct_computation() -> None:
     assert gain == pytest.approx(shocked / 1850.0 - 1.0)
 
 
+def test_price_gain_is_monotonically_decreasing_in_elasticity() -> None:
+    # P*/P0 = (S0/Seff)^(1/eta) falls as eta grows, so the gain must too.
+    gains = [price_gain(1850.0, 100.0, 0.30, eta) for eta in (0.5, 1.0, 1.25, 2.0, 4.0)]
+    assert all(earlier > later for earlier, later in zip(gains, gains[1:], strict=False))
+
+
 def test_simulate_corner_returns_corner_result() -> None:
     result = simulate_corner(1850.0, 100.0, 0.30, 1.25)
     assert isinstance(result, CornerResult)

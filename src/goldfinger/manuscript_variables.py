@@ -29,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import re
 import tomllib
 from collections.abc import Mapping
 from pathlib import Path
@@ -84,6 +85,7 @@ __all__ = [
     "load_mission_config",
     "manuscript_prose_paths",
     "render_counts_markdown",
+    "render_manuscript_sections",
 ]
 
 #: Package modules that are *not* concept models (adapter / plumbing).
@@ -130,6 +132,50 @@ def manuscript_prose_paths(project_root: Path) -> tuple[Path, ...]:
     if preamble.is_file():
         paths.append(preamble)
     return tuple(paths)
+
+
+_TOKEN_PATTERN = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
+
+
+def _substitute_tokens(text: str, variables: Mapping[str, str], source: str) -> str:
+    """Replace ``{{TOKEN}}`` placeholders, refusing any token not generated."""
+
+    def replace(match: re.Match[str]) -> str:
+        token = match.group(1)
+        if token not in variables:
+            raise KeyError(f"{source} references unknown token {token!r}")
+        return variables[token]
+
+    return _TOKEN_PATTERN.sub(replace, text)
+
+
+def render_manuscript_sections(
+    variables: Mapping[str, str],
+    project_root: Path,
+) -> dict[str, str]:
+    """Render the manuscript prose with token substitution.
+
+    Every file returned by :func:`manuscript_prose_paths` is token-substituted
+    into its own text. Figure links are rebased from ``output/figures/`` to
+    ``../figures/`` so the rendered copy written under ``output/manuscript/``
+    resolves the PNGs the generator writes to ``output/figures/``.
+
+    Args:
+        variables: Token map from :func:`generate_variables`.
+        project_root: Package root containing ``docs/manuscript/``.
+
+    Returns:
+        Mapping of section file name to rendered markdown text.
+
+    Raises:
+        KeyError: If a rendered section references a token absent from
+            ``variables``.
+    """
+    rendered: dict[str, str] = {}
+    for path in manuscript_prose_paths(project_root):
+        text = _substitute_tokens(path.read_text(encoding="utf-8"), variables, path.name)
+        rendered[path.name] = text.replace("](output/figures/", "](../figures/")
+    return rendered
 
 
 def load_mission_config(project_root: Path) -> dict[str, Any]:
