@@ -84,6 +84,43 @@ def test_penetration_order_independent() -> None:
     assert a == pytest.approx(b)
 
 
+@pytest.mark.parametrize(
+    ("call", "ratings"),
+    [
+        (penetration_probability, {"vault": 0.9}),
+        (expected_breach_time, {"vault": 0.9}),
+        (weakest_layer, {"vault": 0.9}),
+        (layered_security_score, {"vault": 0.9}),
+        (marginal_improvements, {"vault": 0.9}),
+    ],
+)
+def test_unknown_layer_keys_raise_instead_of_being_silently_ignored(
+    call: object, ratings: dict[str, float]
+) -> None:
+    # A mistyped layer name used to yield 100% breach / 0 s breach time
+    # silently; every ratings consumer now rejects it at the boundary.
+    with pytest.raises(ValueError, match="unknown layer"):
+        call(ratings)  # type: ignore[operator]
+
+
+def test_unknown_layer_key_is_rejected_alongside_known_layers() -> None:
+    with pytest.raises(ValueError, match="unknown layer"):
+        penetration_probability({"perimeter": 0.5, "vault": 0.9})
+
+
+def test_out_of_range_value_on_an_unknown_key_cannot_pass_unvalidated() -> None:
+    with pytest.raises(ValueError, match="unknown layer"):
+        penetration_probability({"vault": 7.0})
+    with pytest.raises(ValueError, match="unknown layer"):
+        expected_breach_time({"vault": -1.0})
+
+
+def test_known_layer_keys_still_succeed() -> None:
+    # Positive control for the rejection tests above.
+    assert penetration_probability({"perimeter": 0.9}) == pytest.approx(0.1)
+    assert weakest_layer({"perimeter": 0.9}) == "perimeter"
+
+
 def test_reference_penetration_small() -> None:
     prob = penetration_probability(REFERENCE_RATINGS)
     assert 0.0 <= prob <= 1.0

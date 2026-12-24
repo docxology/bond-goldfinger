@@ -34,6 +34,24 @@ def _pyproject_version() -> str:
     return match.group(1)
 
 
+def _requires_python() -> str:
+    text = (_PKG_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    match = re.search(r'^requires-python\s*=\s*"([^"]+)"', text, flags=re.MULTILINE)
+    assert match, "pyproject.toml declares no requires-python"
+    return match.group(1)
+
+
+def _python_floor(specifier: str) -> str:
+    """Extract the ``X.Y`` floor from a ``>=X.Y`` requires-python specifier."""
+    match = re.fullmatch(r">=\s*(\d+\.\d+)", specifier.strip())
+    assert match, f"requires-python must be a simple >=X.Y floor, got {specifier!r}"
+    return match.group(1)
+
+
+def _runtime_platform(floor: str) -> str:
+    return f"Python {floor}+"
+
+
 def _cff() -> dict[str, object]:
     data = yaml.safe_load((_PKG_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
     assert isinstance(data, dict)
@@ -112,3 +130,19 @@ def test_publisher_metadata_declares_no_fabricated_identifiers() -> None:
 def test_film_identity_is_single_sourced() -> None:
     assert goldfinger.FILM == MissionProvider.film == "goldfinger"
     assert goldfinger.CODENAME == "GRAND SLAM"
+
+
+def test_codemeta_runtime_platform_matches_requires_python() -> None:
+    """The CodeMeta runtime declaration must derive from ``requires-python``."""
+    expected = _runtime_platform(_python_floor(_requires_python()))
+    codemeta = _json("codemeta.json")
+    assert codemeta.get("runtimePlatform") == expected, (
+        f"codemeta.json declares {codemeta.get('runtimePlatform')!r} but "
+        f"pyproject.toml requires-python is {_requires_python()!r}"
+    )
+
+
+def test_runtime_platform_gate_can_actually_fail() -> None:
+    """Positive control: a stale ``Python 3.10+`` declaration is rejected."""
+    expected = _runtime_platform(_python_floor(_requires_python()))
+    assert expected != "Python 3.10+"

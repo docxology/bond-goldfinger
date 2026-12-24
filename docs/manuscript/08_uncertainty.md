@@ -14,10 +14,8 @@ the gain is exponentially sensitive to $\eta$. At the reference elasticity
 the gain is **{{MARKET_PRICE_GAIN_PCT}}%**. Because $\eta$ is an analyst
 input, we evaluate the model at $\pm 10\%$ around it:
 
-- $\eta$ reduced 10% (more elastic demand reacting less to the shock): gain
-  **{{MARKET_GAIN_PCT_LOW_ELASTICITY}}%**
-- $\eta$ raised 10% (steeper demand reacting more): gain
-  **{{MARKET_GAIN_PCT_HIGH_ELASTICITY}}%**
+- $\eta$ reduced 10% (less elastic demand, larger gain): gain **{{MARKET_GAIN_PCT_LOW_ELASTICITY}}%**
+- $\eta$ raised 10% (more elastic demand, smaller gain): gain **{{MARKET_GAIN_PCT_HIGH_ELASTICITY}}%**
 
 The swing is asymmetric: a 10% error in the elasticity assumption moves the
 headline by up to **{{MARKET_GAIN_SENSITIVITY_PCT}}%** of its own value. Any

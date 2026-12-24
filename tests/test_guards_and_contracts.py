@@ -153,7 +153,7 @@ def test_weakest_layer_accepts_a_uniformly_perfect_vault() -> None:
 
 
 def test_weakest_layer_rejects_ratings_outside_the_traversal_order() -> None:
-    with pytest.raises(ValueError, match="no rated layer appears in LAYER_ORDER"):
+    with pytest.raises(ValueError, match="unknown layer"):
         weakest_layer({"moat": 0.4, "drawbridge": 0.2})
 
 
@@ -283,6 +283,32 @@ def test_concept_module_names_are_the_modules_actually_on_disk() -> None:
     assert "manuscript_variables" not in names, "token plumbing is not a concept module"
     assert {"market_attack", "reserve_attack", "vault_security"} <= set(names)
     assert {"vault_threat_network", "laser_physics", "laser_thermal"} <= set(names)
+
+
+def _inventory_drift(documented: set[str], present: set[str]) -> list[str]:
+    return sorted(documented ^ present)
+
+
+def test_test_inventory_docs_match_the_tests_directory() -> None:
+    """Both inventories must list exactly the test modules on disk."""
+    tests_dir = _PKG_ROOT / "tests"
+    present = {path.name for path in tests_dir.glob("test_*.py")}
+    assert present, "expected test modules on disk"
+
+    agents_text = (tests_dir / "AGENTS.md").read_text(encoding="utf-8")
+    philosophy_text = (_PKG_ROOT / "docs" / "testing_philosophy.md").read_text(encoding="utf-8")
+    agents_documented = set(re.findall(r"`(test_[a-z0-9_]+\.py)`", agents_text))
+    philosophy_documented = set(
+        re.findall(r"^\| `(test_[a-z0-9_]+\.py)` \|", philosophy_text, flags=re.MULTILINE)
+    )
+    assert _inventory_drift(agents_documented, present) == []
+    assert _inventory_drift(philosophy_documented, present) == []
+
+
+def test_test_inventory_gate_can_actually_fail() -> None:
+    """Positive control: an undocumented (or deleted) module is flagged."""
+    assert _inventory_drift({"test_a.py"}, {"test_a.py", "test_new.py"}) == ["test_new.py"]
+    assert _inventory_drift({"test_a.py", "test_gone.py"}, {"test_a.py"}) == ["test_gone.py"]
 
 
 def test_module_and_figure_count_tokens_are_derived_not_declared() -> None:

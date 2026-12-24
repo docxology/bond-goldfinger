@@ -3,7 +3,8 @@
 
 Computes the ``{{TOKEN}} → value`` map from ``docs/manuscript/config.yaml`` and the
 deterministic domain core, writes it to ``output/data/manuscript_variables.json``,
-renders one concept figure per model to ``output/figures/``, and prints a
+renders one concept figure per model to ``output/figures/``, writes the
+token-resolved sections (and preamble) to ``output/manuscript/``, and prints a
 summary. Thin orchestrator — every value comes from ``src/goldfinger/``.
 
 Companion gates in ``tests/``: every token used in the numbered prose sections
@@ -31,7 +32,10 @@ from goldfinger.figures import (  # noqa: E402
     plot_vault_layered_score,
     plot_vault_network,
 )
-from goldfinger.manuscript_variables import generate_variables  # noqa: E402
+from goldfinger.manuscript_variables import (  # noqa: E402
+    generate_variables,
+    render_manuscript_sections,
+)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -64,6 +68,14 @@ def main() -> int:
     )
     for path in figure_paths:
         print(f"  figure: {path}")
+
+    manuscript_dir = _PROJECT_ROOT / "output" / "manuscript"
+    manuscript_dir.mkdir(parents=True, exist_ok=True)
+    rendered = render_manuscript_sections(variables, _PROJECT_ROOT)
+    for filename, text in rendered.items():
+        section_path = manuscript_dir / filename
+        section_path.write_text(text, encoding="utf-8")
+        print(f"  section: {section_path}")
     return 0
 
 

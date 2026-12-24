@@ -12,6 +12,7 @@ from goldfinger.manuscript_variables import (
     generate_variables,
     load_mission_config,
     manuscript_prose_paths,
+    render_manuscript_sections,
 )
 
 _PKG_ROOT = Path(__file__).resolve().parents[1]
@@ -159,6 +160,58 @@ def test_market_gain_sensitivity_token_matches_computed_deviation() -> None:
     expected = max(abs(low - base), abs(high - base)) / base * 100.0
     variables = generate_variables(project_root=_PKG_ROOT)
     assert float(variables["MARKET_GAIN_SENSITIVITY_PCT"]) == pytest.approx(expected, abs=0.05)
+
+
+def test_market_gain_decreases_as_elasticity_rises() -> None:
+    """Token direction agrees with the constant-elasticity model."""
+    variables = generate_variables(project_root=_PKG_ROOT)
+    low = float(variables["MARKET_GAIN_PCT_LOW_ELASTICITY"])
+    high = float(variables["MARKET_GAIN_PCT_HIGH_ELASTICITY"])
+    assert low > high
+
+
+def test_uncertainty_bullets_label_the_elasticity_direction_correctly() -> None:
+    """The parentheticals must match the direction of the rendered values."""
+    section = (_PKG_ROOT / "docs/manuscript/08_uncertainty.md").read_text(encoding="utf-8")
+    low_bullet = next(
+        line for line in section.splitlines() if "MARKET_GAIN_PCT_LOW_ELASTICITY" in line
+    )
+    high_bullet = next(
+        line for line in section.splitlines() if "MARKET_GAIN_PCT_HIGH_ELASTICITY" in line
+    )
+    assert "less elastic" in low_bullet
+    assert "more elastic" in high_bullet
+    variables = generate_variables(project_root=_PKG_ROOT)
+    assert float(variables["MARKET_GAIN_PCT_LOW_ELASTICITY"]) > float(
+        variables["MARKET_GAIN_PCT_HIGH_ELASTICITY"]
+    )
+
+
+def test_render_manuscript_sections_substitutes_tokens_and_rebases_figures() -> None:
+    variables = generate_variables(project_root=_PKG_ROOT)
+    rendered = render_manuscript_sections(variables, _PKG_ROOT)
+    assert set(rendered) == {path.name for path in manuscript_prose_paths(_PKG_ROOT)}
+    assert "preamble.md" in rendered
+
+    results = rendered["03_results.md"]
+    assert "{{" not in results
+    assert "$" + variables["MARKET_SHOCKED_PRICE"] in results
+    figure_links = re.findall(r"\]\(([^)]+\.png)\)", results)
+    assert figure_links, "expected rendered figure links"
+    assert all(link.startswith("../figures/") for link in figure_links)
+    assert all("](output/figures/" not in text for text in rendered.values())
+
+    for link in figure_links:
+        resolved = (_PKG_ROOT / "output" / "manuscript" / link).resolve()
+        expected = (_PKG_ROOT / "output" / "figures" / Path(link).name).resolve()
+        assert resolved == expected, f"figure link {link!r} does not resolve to {expected}"
+
+
+def test_render_manuscript_sections_rejects_an_unknown_token() -> None:
+    variables = generate_variables(project_root=_PKG_ROOT)
+    del variables["GOLDFINGER_VERSION"]
+    with pytest.raises(KeyError, match="GOLDFINGER_VERSION"):
+        render_manuscript_sections(variables, _PKG_ROOT)
 
 
 def test_all_manuscript_tokens_are_generated_live() -> None:

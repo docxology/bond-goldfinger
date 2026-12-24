@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -85,6 +86,19 @@ def test_generate_manuscript_variables_writes_artifacts(tmp_path: Path) -> None:
     payload = json.loads(data_json.read_text(encoding="utf-8"))
     assert "MARKET_PRICE_GAIN_PCT" in payload
     assert "VAULT_SCORE" in payload
+
+    # The documented render output: token-substituted sections whose rebased
+    # figure links resolve from output/manuscript/ to output/figures/.
+    rendered = sandbox / "output" / "manuscript"
+    assert (rendered / "preamble.md").is_file()
+    results = (rendered / "03_results.md").read_text(encoding="utf-8")
+    assert "{{" not in results, "rendered section still carries a raw token"
+    assert payload["MARKET_PRICE_GAIN_PCT"] in results
+    figure_links = re.findall(r"\]\(([^)]+\.png)\)", results)
+    assert figure_links, "expected rendered figure links in 03_results.md"
+    for link in figure_links:
+        assert link.startswith("../figures/")
+        assert (rendered / link).resolve().is_file(), f"unresolved figure link: {link}"
 
 
 def test_generate_counts_cli_writes_the_generated_file(tmp_path: Path) -> None:
