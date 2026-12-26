@@ -1,9 +1,9 @@
 {
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
-  "name": "goldfinger",
+  "name": "bond-goldfinger",
   "identifier": "goldfinger",
-  "description": "PROJECT BOND film package modelling Goldfinger (1964) as six deterministic, fully-tested scientific modules across three attack surfaces \u2014 gold-market cornering and a first-generation speculative attack on the gold peg; layered and network vault defense; scalar and thermal laser threat physics \u2014 exposed via the frozen BOND-API MissionProvider protocol.",
+  "description": "Special-Agent mission software: gold-market cornering and speculative peg attack, layered and network vault defense, scalar and thermal laser threat physics (GRAND SLAM).",
   "codeRepository": "https://github.com/docxology/bond-goldfinger",
   "license": "https://spdx.org/licenses/MIT",
   "version": "0.2.0",
@@ -30,5 +30,6 @@
     "transient heat conduction",
     "deterministic simulation"
   ],
-  "dateCreated": "2026-08-04"
+  "dateCreated": "2026-08-04",
+  "dateModified": "2026-12-26"
 }

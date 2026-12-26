@@ -103,3 +103,8 @@ artifacts: never edit them by hand, and re-run the generator after changing the
 source sections or reference intel.
 
 See also: `../docs/agent_instructions.md` and `../AGENTS.md`.
+
+
+## Resolved compliance snapshot
+
+`config.yaml` lists the resolved copies under `hydrated/` so the manuscript can be validated and rendered offline by `scripts/check_manuscript.py` without token placeholders. The tokenized numbered sources in this directory remain canonical for the repository's own pipeline. Run `uv run python scripts/z_generate_manuscript_variables.py` to regenerate the token-resolved sections in `output/manuscript/`, then `python scripts/refresh_hydrated_manuscript.py` to refresh the tracked `docs/manuscript/hydrated/` snapshot listed in `config.yaml`.
