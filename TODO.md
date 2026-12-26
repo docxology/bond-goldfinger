@@ -22,45 +22,7 @@ the one exception, and it is dated and named to a specific change for that reaso
 
 ### Correctness
 
-**C1 — `Provenance.input_hash` is a hand-typed literal, not a fingerprint of the
-inputs.**
-`src/goldfinger/mission.py:372` passes
-`input_hash="goldfinger-grand-slam-input-v2"`. The protocol it satisfies
-documents that field as "a stable fingerprint of the mission inputs so outcomes
-can be audited without re-running the film"
-(`../bond-api/src/bond_api/protocol.py:196`), and bond-api ships the machinery to
-build one: `fingerprint(*parts)` at
-`../bond-api/src/bond_api/capabilities.py:148` and `derive_provenance(...)` at
-`:181`. Consequence today: editing any `REFERENCE_*` constant changes every
-result in `outcome.results` while `input_hash` stays byte-identical, so an
-auditor comparing two provenance records concludes the inputs did not move. The
-literal is also hand-maintained (`-v2`), which is exactly the class of value this
-package's doctrine forbids elsewhere.
-*Done:* `input_hash` is derived from the reference intel actually consumed by
-`execute()` (the `REFERENCE_*` mappings the `_*_intel()` helpers read), so two
-runs with the same constants agree and a one-value edit to any constant produces
-a different hash. Only `src/goldfinger/mission.py` changes — the frozen surface
-(module path, class name, `film`, five methods, `GADGETS`,
-`register_market_gadgets`, `build_provider`) is untouched.
-*Demonstrate:* a new test that computes the provenance for the shipped constants,
-recomputes it against a perturbed copy of one constant, and asserts the two
-hashes differ — plus `uv run pytest tests/test_protocol_integration.py -v`.
-
-**C2 — `effective_burn_range` returns a two-valued `0.0`.**
-`src/goldfinger/laser_thermal.py:153-204`; the ambiguity is stated in the
-docstring at `:173-178` and repeated as a trap in
-`docs/agent_instructions.md:110-111`. `0.0` means either "melts only at the focal
-point" or "never melts anywhere in the window"; callers must disambiguate by
-re-calling `melt_time_at_distance(..., 0.0)`. Deferred because a richer return
-changes a signature that both `mission.py` (`_laser_thermal_intel`) and
-`figures/plots.py` (`plot_laser_engagement`) call.
-*Done:* the function returns a value that carries `burns_at_focus` alongside the
-range (a small frozen result object, mirroring `market_attack.CornerResult`),
-both call sites are updated, and no caller needs a second call to interpret
-`0.0`.
-*Demonstrate:* `uv run pytest tests/test_laser_thermal.py tests/test_mission.py
-tests/test_figures.py -v` with a test asserting the focus-only and
-never-melts cases are now distinguishable without a second call.
+No open correctness items: C1 and C2 are resolved and moved below.
 
 ### Verification
 
@@ -233,6 +195,49 @@ into the adapter ahead of the fleet.
 concept core still importable without `bond-api` or `bond-utilities`.
 *Demonstrate:* `uv run python scripts/execute.py && ls output/data/` shows the
 record, and `uv run pytest tests/test_mission.py -v` stays green.
+
+## Resolved correctness items (moved from Open work)
+
+**C1 — `Provenance.input_hash` is a hand-typed literal, not a fingerprint of the
+inputs.**
+`src/goldfinger/mission.py:372` passes
+`input_hash="goldfinger-grand-slam-input-v2"`. The protocol it satisfies
+documents that field as "a stable fingerprint of the mission inputs so outcomes
+can be audited without re-running the film"
+(`../bond-api/src/bond_api/protocol.py:196`), and bond-api ships the machinery to
+build one: `fingerprint(*parts)` at
+`../bond-api/src/bond_api/capabilities.py:148` and `derive_provenance(...)` at
+`:181`. Consequence today: editing any `REFERENCE_*` constant changes every
+result in `outcome.results` while `input_hash` stays byte-identical, so an
+auditor comparing two provenance records concludes the inputs did not move. The
+literal is also hand-maintained (`-v2`), which is exactly the class of value this
+package's doctrine forbids elsewhere.
+*Done:* `input_hash` is derived from the reference intel actually consumed by
+`execute()` (the `REFERENCE_*` mappings the `_*_intel()` helpers read), so two
+runs with the same constants agree and a one-value edit to any constant produces
+a different hash. Only `src/goldfinger/mission.py` changes — the frozen surface
+(module path, class name, `film`, five methods, `GADGETS`,
+`register_market_gadgets`, `build_provider`) is untouched.
+*Demonstrate:* a new test that computes the provenance for the shipped constants,
+recomputes it against a perturbed copy of one constant, and asserts the two
+hashes differ — plus `uv run pytest tests/test_protocol_integration.py -v`.
+
+**C2 — `effective_burn_range` returns a two-valued `0.0`.**
+`src/goldfinger/laser_thermal.py:153-204`; the ambiguity is stated in the
+docstring at `:173-178` and repeated as a trap in
+`docs/agent_instructions.md:110-111`. `0.0` means either "melts only at the focal
+point" or "never melts anywhere in the window"; callers must disambiguate by
+re-calling `melt_time_at_distance(..., 0.0)`. Deferred because a richer return
+changes a signature that both `mission.py` (`_laser_thermal_intel`) and
+`figures/plots.py` (`plot_laser_engagement`) call.
+*Done:* the function returns a value that carries `burns_at_focus` alongside the
+range (a small frozen result object, mirroring `market_attack.CornerResult`),
+both call sites are updated, and no caller needs a second call to interpret
+`0.0`.
+*Demonstrate:* `uv run pytest tests/test_laser_thermal.py tests/test_mission.py
+tests/test_figures.py -v` with a test asserting the focus-only and
+never-melts cases are now distinguishable without a second call.
+
 
 ## Known limitations (not bugs)
 
