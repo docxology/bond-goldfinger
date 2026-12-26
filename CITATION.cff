@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Goldfinger: GRAND SLAM — Special-Agent Mission Software"
+repository-code: "https://github.com/docxology/bond-goldfinger"
 abstract: >-
   PROJECT BOND film package modelling Goldfinger (1964) as six deterministic,
   fully-tested scientific modules across three attack surfaces — gold-market

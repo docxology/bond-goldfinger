@@ -147,3 +147,7 @@ into a README rots the next time someone adds a test.
 
 Published working tree — `origin` is `docxology/bond-goldfinger`; changes land through an ordinary
 branch, pull request and merge, never a force-push or a history rewrite.
+
+## License
+
+This repository is released under the MIT License; see [LICENSE](LICENSE).
